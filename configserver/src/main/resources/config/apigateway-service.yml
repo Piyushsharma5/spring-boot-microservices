@@ -1,0 +1,92 @@
+#spring:
+#
+#  cloud:
+#
+#    gateway:
+#
+#      server:
+#
+#        webflux:
+#
+#          routes:
+#
+#            - id: product-service
+#
+#              #uri: http://localhost:8083
+#              uri: lb://PRODUCT-SERVICE
+#              predicates:
+#
+#                - Path=/api/products/**
+#
+#            - id: user-service
+#
+#              #uri: http://localhost:8082
+#              uri: lb://USER-SERVICE  #lb : LoadBalancer, It indicates that the target service is to be located using Load Balancer(In this case: Spring Cloud Service Discovery Mechanism).
+#              predicates:
+#
+#                - Path=/api/users/**
+#
+#            - id: order-service
+#
+#              uri: lb://ORDER-SERVICE
+#
+#              predicates:
+#
+#                - Path=/api/orders/**, /api/cart/**
+#            - id: eureka-server
+#              uri: http://localhost:8761
+#              predicates:
+#                - Path=/eureka/main
+#              filters:
+#                - SetPath=/
+#            - id: eureka-server-static
+#              uri: http://localhost:8761
+#              predicates:
+#                - Path=/eureka/**
+
+#This configuration is related to Actuator.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+  health:
+    circuibreakers:
+      enabled: true
+
+server:
+  port: 8080
+
+logging:
+
+  level:
+
+    org.springframework.cloud.gateway: TRACE
+
+# Circuit Breaker at Gateway level: Highly Recommended.
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+    instances:
+      ecomBreaker: #Instance Name of CircuitBreaker
+        registerHealthIndicator: true
+        slidingWindowSize: 10 #decides the no. of calls circuit breaker will track before making a decision.
+        minimumNumberOfCalls: 5 #It required before circuit breaker start evaluating failure rates.
+        permittedNumberOfCallsInHalfOpenState: 3 #In Half open state, only 3 requests allowed before deciding to close or stay open.
+        waitDurationInOpenState: 10s #It specifies how long circuit breaker stays open before moving to half open state.
+        failureRateThreshold: 50 #It tells, if 50% or more track call fails the circuit breaker opens and began rejecting the calls.
+        automaticTransitionFromOpenToHalfOpenEnabled: true #Circuit breaker will automatically move form open to half open after waitDurationInOpenState.
+        slidingWindowType: count_based #It indicates that we need to make use of count based window instead of time based window.
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8443/realms/ecom-app

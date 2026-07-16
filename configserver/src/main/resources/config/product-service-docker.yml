@@ -1,0 +1,72 @@
+spring:
+
+  datasource:
+
+    url: ${DB_URL} #Externalization of important Credentials into .env file and get it by using the env variables declared in intelliJ itself
+
+    username: ${DB_USER}
+
+    password: ${DB_PASSWORD}
+
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+
+    database: POSTGRESQL
+
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+    hibernate:
+
+      ddl-auto: update
+
+    show-sql: true
+
+    properties:
+
+      hibernate:
+
+        format_sql: true
+
+  rabbitmq:
+    #host: localhost
+    host: ${RABBITMQ_HOST:localhost} #If "RABBITMQ_HOST" is not found in .env file then assigning default value i.e., localhost.
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:guest}
+    connection-timeout: 30000
+
+
+    #This configuration is related to Actuator.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://zipkin:9411/api/v2/spans}
+        #Prometheus endpoint in actuator is an endpoint which gives metrics data in the format compatible with Prometheus.
+
+server:
+  port: 8083
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:8761/eureka
+
+    register-with-eureka: true
+
+    fetch-registry: true
+
+logging:
+  file:
+    name: logs/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-history: 7

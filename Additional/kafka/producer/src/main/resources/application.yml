@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: producer
+  cloud:
+    function:
+      definition: sendRiderLocation;sendRiderStatus
+    stream:
+      function:
+        definition: sendRiderLocation
+      bindings:
+        sendRiderLocation-out-0:
+          destination: my-new-topic-2
+          content-type: application/json
+        sendRiderStatus-out-0:
+          destination: my-topic
+          content-type: text/plain
+      poller:
+        fixed-delay: 1000 #We want to delay the continous message while using Supplier based function by 5 seconds.
+      kafka:
+        binder:
+          brokers: localhost:9092
+  #Going to comment all the codes below as wer now going to use Java Functions and Cloud Streams for Kafka related configuration.
+  #Now we are going to expose the function we write in Function.class
+#  cloud:
+#    function:
+#      definition: uppercase
+#    function.web.path: /uppercase
+#  kafka:
+#    producer:
+#      bootstrap-servers: localhost:9092
+#      #Below configuration is needed to Serialize the Object Data which we are sending to Kafka, SO that it can convert it sto bytes and read it.
+#      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+#      properties:
+#       spring.json.add.type.headers: false

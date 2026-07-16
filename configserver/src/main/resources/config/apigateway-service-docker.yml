@@ -1,0 +1,62 @@
+
+#This configuration is related to Actuator.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+  health:
+    circuibreakers:
+      enabled: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: ${ZIPKIN_URL:http://zipkin:9411/api/v2/spans}
+
+
+server:
+  port: 8080
+
+logging:
+
+  level:
+
+    org.springframework.cloud.gateway: TRACE
+
+# Circuit Breaker at Gateway level: Highly Recommended.
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+    instances:
+      ecomBreaker: #Instance Name of CircuitBreaker
+        registerHealthIndicator: true
+        slidingWindowSize: 10 #decides the no. of calls circuit breaker will track before making a decision.
+        minimumNumberOfCalls: 5 #It required before circuit breaker start evaluating failure rates.
+        permittedNumberOfCallsInHalfOpenState: 3 #In Half open state, only 3 requests allowed before deciding to close or stay open.
+        waitDurationInOpenState: 10s #It specifies how long circuit breaker stays open before moving to half open state.
+        failureRateThreshold: 50 #It tells, if 50% or more track call fails the circuit breaker opens and began rejecting the calls.
+        automaticTransitionFromOpenToHalfOpenEnabled: true #Circuit breaker will automatically move form open to half open after waitDurationInOpenState.
+        slidingWindowType: count_based #It indicates that we need to make use of count based window instead of time based window.
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8443/realms/ecom-app
+          jwk-set-uri: http://keycloak:8080/realms/ecom-app/protocol/openid-connect/certs
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:8761/eureka
+    register-with-eureka: true
+    fetch-registry: true

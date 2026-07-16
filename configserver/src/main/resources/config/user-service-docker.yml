@@ -1,0 +1,74 @@
+spring:
+
+  data:
+
+    mongodb:
+
+      uri: ${MONGO_URL}
+
+  rabbitmq:
+    #host: localhost
+    host: ${RABBITMQ_HOST:localhost} #If "RABBITMQ_HOST" is not found in .env file then assigning default value i.e., localhost.
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:guest}
+    connection-timeout: 30000
+
+
+    #This configuration is related to Actuator for Auto Refersh using Spring Cloud Bus.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_URL:http://zipkin:9411/api/v2/spans}
+
+    #Spring treats this path as relative path base on where the application is started and create this folder on that location.
+  #logging.file.name=logs/user-service_app.log ---> not a best way as we are hardcoding the name here.
+logging:
+  level:
+    org:
+      mongodb:
+        driver:
+          protocol:
+            command: DEBUG
+
+#Prometheus endpoint in actuator is an endpoint which gives metrics data in the format compatible with Prometheus.
+  file:
+    name: logs/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-history: 7
+
+server:
+  port: 8082
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:8761/eureka
+
+    register-with-eureka: true
+
+    fetch-registry: true
+
+# KEYCLOAK variables declaration.
+keycloak:
+  admin:
+    username: user
+    password: user
+    server-url: http://keycloak:8080
+    realm: ecom-app
+    client-id: admin-cli
+    client-uid: bfc93e36-bdf3-4fa2-ab13-69d41a74c232
+
+
+
+
+
